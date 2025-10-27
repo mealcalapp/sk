@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Meal Calculation</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mealcalapp/meal-app-files/flip.css"> 
+    <style>
+      body {
+  font-family: "Segoe UI", sans-serif;
+  background: #fff;
+  padding: 30px;
+}
+h2 { text-align: center; color: #2d3748; margin-bottom: 20px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+th, td {
+  border: 1px solid #e2e8f0;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 15px;
+}
+th { background: #edf2f7; color: #2d3748; font-weight: 600; }
+tr:hover { background-color: #f1f5f9; }
+input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 15px;
+  padding: 2px 0;
+}
+input:focus { outline: 1px solid #3182ce; background: #ebf8ff; }
+td:nth-child(2) input { width: 160px; text-align: left; padding-left: 8px; }
+td input { width: 100px; }
+th.dueHead { background-color: #f8d7da; color: #b22222; }
+th.refundHead { background-color: #d4edda; color: #155724; }
+.controls {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: space-between;
+  align-items: center;
+}
+.control-item { display: flex; flex-direction: column; gap: 5px; }
+.control-item label { font-weight: 600; color: #2d3748; }
+.control-item input {
+  width: 140px;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  background: #f9fafb;
+  padding: 6px;
+}
+button {
+  border: none;
+  background: dodgerblue; 
+  color: white; 
+  border: none;
+  border-radius: 6px; 
+  padding: 10px 16px;
+  font-size: 15px; 
+  cursor: pointer; 
+  transition: transform 0.15s ease;
+}
+button:hover { 
+  background: #5da4f0;
+  transform: translateY(-3px); 
+} 
+button:active {
+  transform: translateY(2px);
+}
+
+input::placeholder {
+  color: #999; 
+  opacity: 0.6; 
+  transition: opacity 0.3s ease; 
+}
+input:focus::placeholder {
+  opacity: 0.3; 
+}
+/* Star Pop + Glow + Twinkle Animation */
+@keyframes popGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-15deg);
+    text-shadow: 0 0 2px gold;
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.5) rotate(12deg);
+    text-shadow: 0 0 12px gold;
+  }
+  70% {
+    transform: scale(0.9) rotate(-5deg);
+    text-shadow: 0 0 6px gold;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    text-shadow: 0 0 3px gold;
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% { text-shadow: 0 0 3px gold; opacity: 1; }
+  50% { text-shadow: 0 0 8px gold; opacity: 0.85; }
+}
+
+.star {
+  color: gold;
+  font-weight: bold;
+  position: relative;
+  left: -25px;
+  display: inline-block;
+  animation:
+    popGlow 0.7s ease-out,
+    twinkle 1.5s ease-in-out infinite 0.7s;
+}
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.input-field {
+  width: auto;
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 13px;
+  outline: none;
+  text-align: center; 
+}
+
+.input-label {
+  position: absolute;
+  top: 6px; 
+  left: 7px;
+  color: #888;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  pointer-events: none;
+  background-color: #fff;
+  padding: 0 4px;
+}
+#mealRateBox + .input-label {
+    top: -8px;
+    left: 7px;
+    font-size: 11px;
+    color: dodgerblue;
+    background: white;
+    padding: 0 4px;
+    }
+#addCostRateBox + .input-label {
+    top: -8px;
+    left: 7px;
+    font-size: 11px;
+    color: dodgerblue;
+    background: white;
+    padding: 0 4px;
+    }
+
+.input-field:focus + .input-label,
+.input-field:not(:placeholder-shown):valid + .input-label {
+  top: -8px;
+  left: 7px;
+  font-size: 11px;
+  color: dodgerblue;
+}
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.shine-btn {
+  --btn-bg: dodgerblue;
+  --shine-color: rgba(255,255,255,0.9); 
+  position: relative;
+  padding: 12px 30px;
+  font-size: 16px;
+  color: white;
+  background: linear-gradient(180deg, var(--btn-bg), dodgerblue);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15,23,42,0.4);
+}
+
+.shine-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 130%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0) 0%,
+    var(--shine-color) 45%,
+    rgba(255,255,255,0) 100%
+  );
+  transform: skewX(-20deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shine-btn.animate::before {
+  animation: shineMove 1.6s ease-in-out forwards;
+  opacity: 1;
+}
+
+@keyframes shineMove {
+  0% {
+    transform: skewX(-20deg) translateX(0);
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: skewX(-20deg) translateX(300%);
+    opacity: 0.5; 
+  }
+}
+    </style>
+  </head>
+  <body>
+
+    <!-- Manager & Month -->
+    <div id="multiForm" style="display: flex; justify-content: center; gap: 10px; margin-top: -20px;">
+      <div class="input-group">
+        <input type="text" class="input-field" id="managerInput" placeholder="" id="manager">
+        <label for="manager" class="input-label">Manager</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="text" class="input-field" placeholder=" " id="month">
+        <label for="month" class="input-label">Month</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div id="comparisonResult" style="margin-top:-8px; font-weight:250px;"></div> 
+    </div>
+
+    <!-- Table -->
+    <table id="mealTable" style="margin-top:-10px;">
+      <thead>
+        <tr>
+          <th>Serial</th>
+          <th>Name</th>
+          <th>Deposit Tk</th>
+          <th>Meal</th>
+          <th>Meal Rate</th>
+          <th>Meal Cost</th>
+          <th>Additional Cost</th>
+          <th>Total Cost</th>
+          <th class="dueHead">Due</th>
+          <th class="refundHead">Refund</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+   <!-- Notice Box -->
+      <div id="noticeBox" class="shine-bt" style="background-color: dodgerblue; color: white; padding: 5px; border-radius: 5px; margin-top: -10px; text-align: center; display: flex; justify-content: center; align-items: center;">
+        নভেম্বর মাসের ৫ তারিখের মধ্যে সকল লেনদেন পরিশোধ করবেন, ধন্যবাদ। 
+        <span style="display: flex; align-items: center;">
+          <img src="https://www.logo.wine/a/logo/BKash/BKash-Icon2-Logo.wine.svg" alt="bKash" style="height:30px; vertical-align: middle;">
+          bKash (+charge): 01761561321
+        </span>
+      </div>
+
+    <!-- Controls -->
+    <div class="controls" id="multiForm">
+      <div class="input-group">
+        <input type="number" class="input-field" id="memberCount" id="members" oninput="generateTable()" placeholder="">
+        <label for="members" class="input-label">Members</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="number" class="input-field" id="totalMeal" id="meal" placeholder="">
+        <label for="meal" class="input-label">Meal</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="number" class="input-field" id="bazarCost" id="bazar" placeholder="">
+        <label for="bazar" class="input-label">Bazar Cost</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="" class="input-field" id="mealRateBox" readonly value="0.00">
+        <label for="mealRateBox" class="input-label">Meal Rate</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="number" class="input-field" id="additionalCost" id="additional" placeholder="">
+        <label for="additional" class="input-label">Additional</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="" class="input-field" id="addCostRateBox" readonly value="0">
+        <label for="addCostRateBox" class="input-label">Additional Cost</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+    </div>
+    <div class="controls" id="multiForm" style="justify-content: space-evenly;">
+      <h4 style="color:#333;">Compare with Previous Month 👉</h4>
+      <div class="input-group">
+        <input type="number" class="input-field" id="prevMealRate" oninput="compareRates()" id="preMeal" placeholder="">
+        <label for="preMeal" class="input-label">Pre Meal Rate</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="input-group">
+        <input type="number" class="input-field" id="prevAddCostRate" oninput="compareRates()" id="preAddCost" placeholder="">
+        <label for="preAddCost" class="input-label">Pre Add Cost</label>
+        <span class="outline"></span>
+        <span class="notch"></span>
+      </div>
+      <div class="control-item">
+        <label>Notice Control:</label>
+        <input type="text" id="monthInput" placeholder="Next Month" style="padding:5px; border-radius:5px;">
+        <input type="number" id="dateInput" placeholder="Last Date" style="padding:5px; border-radius:5px;">
+        <input type="number" id="bkashInput" placeholder="bKash Account" style="padding:5px; border-radius:5px;"><br>
+        <button onclick="updateNotice()" class="shine-btn" style="padding:5px 10px; color: white; border:none; border-radius:5px;">Update</button>
+      </div>
+    </div>
+
+    <div class="notice-box mb-2">
+      <marquee id="monthMarquee" style="color: dodgerblue;padding: 5px;border-radius: 5px;border:1px solid dodgerblue;margin-top: 5px;" behavior="scroll"><!-- Text will appear here --></marquee>
+    </div>
+    <div class="text-center">
+        <div id="flipdownTimer" class="flipdown d-inline-block"></div>
+    </div>
+    <div class="" style="display: flex; gap: 20px; justify-content: center;">
+      <button id="saveBtn" class="shine-btn">Save as CSV</button>
+      <button id="pdfBtn" class="shine-btn">Save as PDF</button>
+    </div>
+
+      <!-- JS Start -->
+    <script>
+      const table = document.getElementById("mealTable");
+
+  // ===== Table Generator =====
+  function generateTable() {
+    const memberCount = parseInt(document.getElementById("memberCount").value) || 0;
+    const tbody = table.querySelector("tbody");
+      tbody.innerHTML = "";
+
+      for (let i = 1; i <= memberCount; i++) {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${i}</td>
+          <td style="text-align: center;">
+            <input type="text" placeholder="Name ${i}" style="text-align: center;">
+          </td>
+          <td><input type="number" value=""></td>
+          <td><input type="number" value=""></td>
+          <td><input type="number" value="" step=""></td>
+          <td class="mealCost"></td>
+          <td><input type="number" value=""></td>
+          <td class="total"></td>
+          <td class="due dueCell"></td>
+          <td class="refund refundCell"></td>
+        `;
+        tbody.appendChild(row);
+      }
+      updateRates();
+    }
+    // ===== Calculation =====
+    function updateTable() {
+      const rows = table.querySelectorAll("tbody tr");
+      let totalDue = 0;
+      let totalRefund = 0;
+
+      rows.forEach(row => {
+        const deposit = parseFloat(row.cells[2].querySelector("input").value) || 0;
+        const meal = parseFloat(row.cells[3].querySelector("input").value) || 0;
+        const rate = parseFloat(row.cells[4].querySelector("input").value) || 0;
+        const addCost = parseFloat(row.cells[6].querySelector("input").value) || 0;
+
+        const mealCost = meal * rate;
+        const total = mealCost + addCost;
+        const diff = deposit - total;
+
+        row.querySelector(".mealCost").textContent = mealCost.toFixed(2);
+        row.querySelector(".total").textContent = total.toFixed(2);
+
+        const dueCell = row.querySelector(".dueCell");
+        const refundCell = row.querySelector(".refundCell");
+
+        if (diff < 0) {
+          const dueAmt = Math.abs(diff);
+          dueCell.textContent = dueAmt.toFixed(0);
+          refundCell.textContent = "";
+          totalDue += dueAmt;
+        } else if (diff > 0) {
+          refundCell.textContent = diff.toFixed(0);
+          dueCell.textContent = "";
+          totalRefund += diff;
+        } else {
+          dueCell.textContent = "";
+          refundCell.textContent = "";
+        }
+      });
+
+      // Update Due & Refund headers
+      document.querySelector(".dueHead").innerHTML = `Due: ${totalDue.toFixed(0)}`;
+      document.querySelector(".refundHead").innerHTML = `Refund: ${totalRefund.toFixed(0)}`;
+    }
+
+    // Bottom controller elements
+    const totalMeal = document.getElementById("totalMeal");
+    const bazarCost = document.getElementById("bazarCost");
+    const mealRateBox = document.getElementById("mealRateBox");
+    const additionalCost = document.getElementById("additionalCost");
+    const addCostRateBox = document.getElementById("addCostRateBox");
+
+    function updateRates() {
+      const meal = parseFloat(totalMeal.value) || 0;
+      const bazar = parseFloat(bazarCost.value) || 0;
+      const addCost = parseFloat(additionalCost.value) || 0;
+      const memberCount = parseInt(document.getElementById("memberCount").value) || 1;
+
+      // Calculate meal rate
+      let mealRate = meal > 0 ? bazar / meal : 0;
+      mealRate = parseFloat(mealRate.toFixed(2)); 
+
+      if (mealRate % 1 === 0) {
+        mealRate = mealRate;
+      } else if (mealRate % 1 < 0.1) {
+        mealRate = Math.floor(mealRate) + 0.1;
+      } else {
+        mealRate = mealRate + 0.1;
+      }
+      mealRateBox.value = mealRate.toFixed(2);
+
+      // Update all rows meal rate
+      document.querySelectorAll("#mealTable tbody tr").forEach(row => {
+        row.cells[4].querySelector("input").value = mealRate.toFixed(2);
+      });
+
+      let addRate = addCost / memberCount;
+      addRate = (addRate % 1 >= 0.1) ? Math.ceil(addRate) : Math.floor(addRate);
+      addCostRateBox.value = addRate;
+      document.querySelectorAll("#mealTable tbody tr").forEach(row => {
+        row.cells[6].querySelector("input").value = addRate.toFixed();
+      });
+      updateTable();
+    }
+
+      document.addEventListener("input", e => {
+        if (e.target.tagName === "INPUT") {
+          if (["totalMeal", "bazarCost", "additionalCost"].includes(e.target.id)) updateRates();
+          else updateTable();
+        }
+      });
+
+    // ===== Manager Star =====
+    const managerInput = document.getElementById("managerInput");
+    const mealTable = document.getElementById("mealTable");
+
+    function updateStars() {
+      const managerName = managerInput.value.trim().toLowerCase();
+      document.querySelectorAll("#mealTable tbody tr").forEach(row => {
+        const nameInput = row.cells[1]?.querySelector("input");
+        if (!nameInput) return;
+        const nameText = nameInput.value.trim().toLowerCase();
+        let star = row.querySelector(".star");
+        if (star) star.remove();
+
+        if (managerName && nameText === managerName) {
+          star = document.createElement("span");
+          star.textContent = "★";
+          star.className = "star";
+          nameInput.insertAdjacentElement("afterend", star);
+        }
+      });
+    }
+
+    // Manager input change
+    managerInput.addEventListener("input", updateStars);
+    mealTable.addEventListener("input", (e) => {
+      if (e.target.matches("tbody tr td:nth-child(2) input")) {
+        updateStars();
+      }
+    });
+
+    // Comparison Part 
+    function compareRates() {
+      const currentMealRate = parseFloat(document.getElementById("mealRateBox")?.value || 0);
+      const currentAddRate = parseFloat(document.getElementById("addCostRateBox")?.value || 0);
+      const prevMealRate = parseFloat(document.getElementById("prevMealRate").value || 0);
+      const prevAddRate = parseFloat(document.getElementById("prevAddCostRate").value || 0);
+
+      let mealChange = "";
+      let addChange = "";
+
+      if (prevMealRate > 0) {
+        const diff = currentMealRate - prevMealRate; // difference in taka
+        mealChange = getChangeText("Meal Rate", diff, prevMealRate);
+      }
+
+      if (prevAddRate > 0) {
+        const diff = currentAddRate - prevAddRate; // difference in taka
+        addChange = getChangeText("Additional Cost", diff, prevAddRate);
+      }
+
+      document.getElementById("comparisonResult").innerHTML = mealChange + "<br>" + addChange;
+    }
+
+    function getChangeText(label, diff, prevValue) {
+      const diffText = Math.abs(diff).toFixed(2) + " tk"; // show 2 decimal points
+      const prevText = prevValue.toFixed(2); // also formatted to 2 decimals
+
+      if (diff > 0) {
+        return `${label}: <span style="color:red;">↑ Increased ${diffText} than previous (${prevText})</span>`;
+      } else if (diff < 0) {
+        return `${label}: <span style="color:green;">↓ Decreased ${diffText} than previous (${prevText})</span>`;
+      } else {
+        return `${label}: <span style="color:gray;">No change than previous (${prevText})</span>`;
+      }
+    }
+
+    // ===== PDF Save =====
+    document.getElementById("pdfBtn").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape" });
+      const table = document.getElementById("mealTable");
+      const rows = table.querySelectorAll("tr");
+      const body = [];
+      let head = [];
+
+      rows.forEach((row, idx) => {
+        const cols = row.querySelectorAll("th, td");
+        const rowData = Array.from(cols).map(col => {
+          const input = col.querySelector("input");
+          return input ? input.value : col.textContent.trim();
+        });
+        if(idx === 0) head = rowData; // first row = header
+        else body.push(rowData);
+      });
+
+      doc.autoTable({
+        startY: 10,
+        head: [head],
+        body: body,
+        theme: "grid",
+        styles: { fontSize: 10, cellPadding: 3, halign: "center", valign: "middle" },
+        headStyles: { 
+          fillColor: [237, 242, 247], 
+          textColor: [45, 55, 72],    
+          fontStyle: "bold"
+        },
+        didParseCell: function (data) {
+          if (data.section === 'head') {
+            const headerText = data.cell.raw.toLowerCase();
+            if (headerText.includes('due')) {
+              data.cell.styles.textColor = [178, 34, 34]; // red (#b22222)
+            }
+            if (headerText.includes('refund')) {
+              data.cell.styles.textColor = [21, 87, 36]; // green (#155724)
+            }
+          }
+        },
+        didDrawPage: (data) => {
+          const pageSize = doc.internal.pageSize;
+          const pageHeight = pageSize.height ? pageSize.height : pageSize.getHeight();
+          doc.setFontSize(9);
+          doc.setTextColor(100);
+          doc.text("Designed by SK", data.settings.margin.left, pageHeight - 5);
+        }
+      });
+
+      doc.save("MealSheet.pdf");
+    });
+
+    // CSV Export (Clean & Ordered)
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      let csv = "";
+      const rows = table.querySelectorAll("tr");
+
+      rows.forEach((row, rowIndex) => {
+        const cols = row.querySelectorAll("th, td");
+        const values = Array.from(cols).map(col => {
+          const input = col.querySelector("input");
+          let val = input ? input.value.trim() : col.textContent.trim();
+          if (val.includes(",")) val = `"${val}"`;
+          return val;
+        });
+
+        csv += values.join(",") + "\n";
+      });
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "MealSheet.csv";
+      link.click();
+    });
+
+  generateTable(); 
+    // Notice
+  function updateNotice() {
+    const month = document.getElementById("monthInput").value || "নভেম্বর";
+    const date = document.getElementById("dateInput").value || "৫";
+    const bkash = document.getElementById("bkashInput").value || "01761561321";
+    
+    document.getElementById("noticeBox").innerHTML = `
+      ${month} মাসের ${date} তারিখের মধ্যে সকল লেনদেন পরিশোধ করবেন, ধন্যবাদ।
+      <span style="display: flex; align-items: center;">
+        <img src="https://www.logo.wine/a/logo/BKash/BKash-Icon2-Logo.wine.svg" alt="bKash" style="height:30px; vertical-align: middle;">
+        bKash (+charge): ${bkash}
+      </span>
+    `;
+  }
+
+  // Button Animation
+  const buttons = document.querySelectorAll(".shine-btn");
+  buttons.forEach(btn => {
+    function triggerShine() {
+      btn.classList.remove("animate");
+      void btn.offsetWidth; // restart animation
+      btn.classList.add("animate");
+    }
+
+    btn.addEventListener("mouseenter", triggerShine);
+    btn.addEventListener("click", triggerShine);
+  });
+
+  // Notice-box Automatic Month
+  document.addEventListener("DOMContentLoaded", () => {
+      const marquee = document.getElementById("monthMarquee");
+      const now = new Date();
+      const monthYear = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+      const customText = "Time Left";
+      marquee.textContent = `${monthYear} — ${customText}`;
+    });
+    </script>
+
+      <!-- jsPDF -->
+      <script src="https://cdn.jsdelivr.net/gh/mealcalapp/premium/flip.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.countdown/2.2.0/jquery.countdown.min.js" integrity="sha512-lteuRD+aUENrZPTXWFRPTBcDDxIGWe5uu0apPEn+3ZKYDwDaEErIK9rvR0QzUGmUQ55KFE2RqGTVoZsKctGMVw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+      <div style="text-align:center; margin-top:20px; font-size:13px; color:#555;">
+        <span style="font-size:18px; vertical-align:middle;">&copy;</span>
+        <a href="https://www.facebook.com/officiall.sk" target="_blank" style="color:#3182ce; font-weight:bold; text-decoration:none; margin:0 1px; vertical-align:middle;">SK JISAN</a>
+        <span id="currentYear" style="vertical-align:middle;"></span>
+      </div>
+      <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+      </script>
+
+  </body>
+</html>
